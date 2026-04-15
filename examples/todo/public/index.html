@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todos — keyvalue.cloud</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --border: #2a2a4a;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --text: #e2e8f0;
+      --text-dim: #64748b;
+      --done: #22c55e;
+      --danger: #ef4444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container { width: 100%; max-width: 600px; }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--text-dim);
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.85; }
+    button:active { transform: scale(0.97); }
+
+    .btn-add {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      white-space: nowrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+      padding: 0.375rem 0.75rem;
+      background: var(--surface);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .filter-btn.active {
+      background: var(--accent2);
+      color: white;
+      border-color: var(--accent2);
+    }
+
+    .stats {
+      margin-left: auto;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      align-self: center;
+    }
+
+    .todo-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      padding: 0.875rem 1rem;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item:hover { background: var(--surface2); }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .todo-check:hover { border-color: var(--done); }
+    .todo-check.checked { background: var(--done); border-color: var(--done); }
+    .todo-check.checked::after { content: '✓'; color: white; font-size: 12px; font-weight: bold; }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .todo-text.done {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    .todo-date { font-size: 0.7rem; color: var(--text-dim); }
+
+    .todo-delete {
+      width: 28px;
+      height: 28px;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 0;
+      font-size: 1rem;
+      opacity: 0;
+      transition: all 0.15s;
+    }
+
+    .todo-item:hover .todo-delete { opacity: 1; }
+    .todo-delete:hover { background: var(--danger) !important; color: white; border-color: var(--danger); }
+
+    .empty {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-dim);
+    }
+
+    .empty-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .btn-clear:hover { color: var(--danger); border-color: var(--danger); }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.875rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .loading { text-align: center; padding: 2rem; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Todos</h1>
+      <p>Powered by <strong>keyvalue.cloud</strong></p>
+    </header>
+
+    <div class="input-row">
+      <input type="text" id="newTodo" placeholder="What needs to be done?" autocomplete="off" />
+      <button class="btn-add" onclick="addTodo()">Add</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">All</button>
+      <button class="filter-btn" id="filter-active" onclick="setFilter('active')">Active</button>
+      <button class="filter-btn" id="filter-done" onclick="setFilter('done')">Done</button>
+      <span class="stats" id="stats"></span>
+    </div>
+
+    <div class="todo-list" id="todoList">
+      <div class="loading">Loading…</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-clear" onclick="clearCompleted()">Clear completed</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let todos = [];
+    let filter = 'all';
+
+    async function load() {
+      const res = await fetch('/api/todos');
+      todos = await res.json();
+      render();
+    }
+
+    function setFilter(f) {
+      filter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`filter-${f}`).classList.add('active');
+      render();
+    }
+
+    function render() {
+      const visible = todos.filter(t =>
+        filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+      );
+      const doneCount = todos.filter(t => t.done).length;
+      document.getElementById('stats').textContent =
+        `${todos.length - doneCount} left`;
+
+      const list = document.getElementById('todoList');
+      if (!visible.length) {
+        list.innerHTML = `<div class="empty"><div class="empty-icon">${
+          filter === 'done' ? '🎉' : '✨'
+        }</div>${
+          filter === 'done' ? 'Nothing done yet!' : filter === 'active' ? 'All done!' : 'Add your first task!'
+        }</div>`;
+        return;
+      }
+
+      list.innerHTML = visible.map(t => `
+        <div class="todo-item" id="todo-${t.id}">
+          <div class="todo-check ${t.done ? 'checked' : ''}" onclick="toggle('${t.id}')"></div>
+          <span class="todo-text ${t.done ? 'done' : ''}" onclick="toggle('${t.id}')">${escHtml(t.text)}</span>
+          <span class="todo-date">${formatDate(t.createdAt)}</span>
+          <button class="todo-delete" onclick="deleteTodo('${t.id}')" title="Delete">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function addTodo() {
+      const input = document.getElementById('newTodo');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const todo = await res.json();
+      todos.push(todo);
+      render();
+      toast('Added!');
+    }
+
+    async function toggle(id) {
+      const res = await fetch(`/api/todos/${id}`, { method: 'PATCH' });
+      const updated = await res.json();
+      todos = todos.map(t => t.id === id ? updated : t);
+      render();
+    }
+
+    async function deleteTodo(id) {
+      await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+      todos = todos.filter(t => t.id !== id);
+      render();
+      toast('Deleted');
+    }
+
+    async function clearCompleted() {
+      const res = await fetch('/api/todos', { method: 'DELETE' });
+      const { deleted } = await res.json();
+      todos = todos.filter(t => !t.done);
+      render();
+      if (deleted > 0) toast(`Cleared ${deleted} completed task(s)`);
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const diff = now - d;
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return `${Math.floor(diff/60000)}m ago`;
+      if (diff < 86400000) return `${Math.floor(diff/3600000)}h ago`;
+      return d.toLocaleDateString();
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    document.getElementById('newTodo').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "name": "keyvalue.cloud",
+  "version": "1.0.0",
+  "description": "Official Node.js / TypeScript SDK for keyvalue.cloud — a fast, simple key-value store",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "kv": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src cli --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm run typecheck",
+    "example:todo": "tsx examples/todo/server.ts",
+    "example:webshop": "tsx examples/webshop/server.ts",
+    "example:tui": "tsx examples/tui/index.ts"
+  },
+  "keywords": [
+    "keyvalue",
+    "kv",
+    "key-value",
+    "store",
+    "database",
+    "cloud",
+    "sdk",
+    "typescript"
+  ],
+  "author": "keyvalue.cloud",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "blessed": "^0.1.81",
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "node-fetch": "^3.3.2",
+    "ora": "^8.1.0",
+    "table": "^6.8.2"
+  },
+  "devDependencies": {
+    "@types/blessed": "^0.1.25",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.0",
+    "@vitest/coverage-v8": "^1.6.0",
+    "tsup": "^8.1.0",
+    "tsx": "^4.15.1",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keyvalue-cloud/keyvalue.cloud-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/keyvalue-cloud/keyvalue.cloud-node/issues"
+  },
+  "homepage": "https://keyvalue.cloud"
+}
